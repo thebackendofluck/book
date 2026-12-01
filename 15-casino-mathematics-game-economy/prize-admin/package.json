@@ -31,7 +31,7 @@
   "devDependencies": {
     "@angular/cli": "^20.3.34",
     "@angular/compiler-cli": "^20.3.34",
-    "typescript": "~5.5.0"
+    "typescript": "~7.0.2"
   },
   "overrides": {
     "@angular/common": "^20.3.34",
