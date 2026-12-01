@@ -173,14 +173,43 @@ class EncryptionProvider:
     def _wrap_aad(self, player_id: str) -> bytes:
         return b"kyc-player-key|" + player_id.encode()
 
+    @staticmethod
+    def _load_entry(path: str) -> tuple[str, bytes]:
+        with open(path, "r") as f:
+            doc = json.load(f)
+        return doc["key_id"], base64.b64decode(doc["wrapped"])
+
+    @staticmethod
+    def _persist_entry(path: str, entry: tuple[str, bytes]) -> bool:
+        """
+        Write a wrapped key file. Returns False if one already exists.
+
+        The file is written under a temporary name and then hard-linked into
+        place. The link is atomic and fails if the target exists, so readers
+        never see a half-written key and two writers cannot both win.
+        """
+        tmp = f"{path}.{uuid.uuid4().hex}.tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(
+                    {"key_id": entry[0],
+                     "wrapped": base64.b64encode(entry[1]).decode()},
+                    f,
+                )
+            os.link(tmp, path)
+        except FileExistsError:
+            return False
+        finally:
+            os.unlink(tmp)
+        return True
+
     def _player_key(self, player_id: str, create: bool) -> tuple[str, bytes]:
         """Return (key_id, plaintext player key); create it on first use."""
         entry = self._wrapped.get(player_id)
         path = self._key_path(player_id)
         if entry is None and path and os.path.exists(path):
-            with open(path, "r") as f:
-                doc = json.load(f)
-            entry = (doc["key_id"], base64.b64decode(doc["wrapped"]))
+            entry = self._load_entry(path)
             self._wrapped[player_id] = entry
         if entry is None:
             if not create:
@@ -191,16 +220,12 @@ class EncryptionProvider:
                 nonce, key, self._wrap_aad(player_id)
             )
             entry = (uuid.uuid4().hex[:16], wrapped)
+            # Persist before caching. A key that is cached but not on disk
+            # would encrypt documents nobody can read after a restart. If
+            # another process created this player's key first, use theirs.
+            if path and not self._persist_entry(path, entry):
+                entry = self._load_entry(path)
             self._wrapped[player_id] = entry
-            if path:
-                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, "w") as f:
-                    json.dump(
-                        {"key_id": entry[0],
-                         "wrapped": base64.b64encode(wrapped).decode()},
-                        f,
-                    )
-            return entry[0], key
         key_id, wrapped = entry
         try:
             key = self._master.decrypt(

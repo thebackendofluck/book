@@ -178,6 +178,38 @@ class TestEncryption:
             with open(os.path.join(keys, name)) as f:
                 assert "wrapped" in f.read()
 
+    def test_lost_key_creation_race_adopts_existing_key(self, tmp_path, monkeypatch):
+        master = os.urandom(32)
+        keys = str(tmp_path / "keys")
+        winner = EncryptionProvider(master_key=master, key_dir=keys)
+        loser = EncryptionProvider(master_key=master, key_dir=keys)
+        winner.encrypt(b"first", "p-1", "d-1")
+        # The loser checked for the key file before the winner wrote it.
+        real_exists = os.path.exists
+        monkeypatch.setattr(
+            os.path, "exists",
+            lambda p: False if str(p).endswith(".key") else real_exists(p),
+        )
+        blob, _ = loser.encrypt(b"second", "p-1", "d-2")
+        monkeypatch.undo()
+        assert winner.decrypt(blob, "p-1", "d-2") == b"second"
+        fresh = EncryptionProvider(master_key=master, key_dir=keys)
+        assert fresh.decrypt(blob, "p-1", "d-2") == b"second"
+
+    def test_failed_key_write_is_not_cached(self, tmp_path, monkeypatch):
+        keys = str(tmp_path / "keys")
+        provider = EncryptionProvider(master_key=os.urandom(32), key_dir=keys)
+
+        def fail(*args, **kwargs):
+            raise OSError("disk full")
+
+        monkeypatch.setattr(os, "link", fail)
+        with pytest.raises(OSError):
+            provider.encrypt(b"secret", "p-1", "d-1")
+        monkeypatch.undo()
+        assert provider.has_key("p-1") is False
+        assert os.listdir(keys) == []
+
     def test_erase_player_makes_old_blob_unreadable(self, provider: EncryptionProvider):
         blob, _ = provider.encrypt(b"secret", "p-1", "d-1")
         assert provider.erase_player("p-1") is True
