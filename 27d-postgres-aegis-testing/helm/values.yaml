@@ -18,7 +18,7 @@
 
 image:
   repository: postgres
-  tag: "18.4-alpine"
+  tag: "19.0-alpine"
   pullPolicy: IfNotPresent
   # Replace with a registry image that has pg_aegis compiled in.
   # When empty, the init container installs pgcrypto only (honest fallback).
