@@ -42,7 +42,7 @@
     "@typescript-eslint/parser": "^6.21.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.57.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.12",
     "wrangler": ">=4.59.1"
   },
