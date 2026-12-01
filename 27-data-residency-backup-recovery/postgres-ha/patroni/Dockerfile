@@ -1,4 +1,4 @@
-FROM postgres:18-bookworm
+FROM postgres:19-bookworm
 
 LABEL maintainer="egambling-book"
 LABEL description="PostgreSQL 16 + Patroni for HA cluster demo"
