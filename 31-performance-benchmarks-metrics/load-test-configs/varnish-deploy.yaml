@@ -60,7 +60,7 @@ spec:
         - http_max_hdr=64
         - -p
         - timeout_idle=30
-        image: varnish:9.0
+        image: varnish:9.1
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 5
@@ -108,7 +108,7 @@ spec:
         - /bin/sh
         - -c
         - cp /etc/varnish/conf/default.vcl /etc/varnish/default.vcl
-        image: varnish:9.0
+        image: varnish:9.1
         imagePullPolicy: IfNotPresent
         name: varnish-init
         resources:

@@ -62,7 +62,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: redis
-          image: redis:8.8-alpine
+          image: redis:8.12-alpine
           imagePullPolicy: IfNotPresent
           args:
             - "redis-server"

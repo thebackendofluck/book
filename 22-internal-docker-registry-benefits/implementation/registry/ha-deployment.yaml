@@ -137,7 +137,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: redis
-          image: redis:8.8-alpine
+          image: redis:8.12-alpine
           ports:
             - containerPort: 6379
               name: redis
@@ -181,7 +181,7 @@ spec:
             periodSeconds: 5
 
         - name: sentinel
-          image: redis:8.8-alpine
+          image: redis:8.12-alpine
           ports:
             - containerPort: 26379
               name: sentinel
