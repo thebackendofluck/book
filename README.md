@@ -11,9 +11,9 @@ Written from the trenches of iGaming platform engineering — the book every ope
 <br />
 
 [![Website](https://img.shields.io/badge/website-thebackendofluck.com-8b5cf6?style=for-the-badge&logo=firefox)](https://thebackendofluck.com)
-[![Redeem](https://img.shields.io/badge/redeem-a%20code-22c55e?style=for-the-badge&logo=github)](https://redeem.thebackendofluck.com)
+[![Code](https://img.shields.io/badge/code-open-22c55e?style=for-the-badge&logo=github)](https://github.com/thebackendofluck/book)
 [![Live Platform](https://img.shields.io/badge/live%20demo-new.acmetocasino.com-f59e0b?style=for-the-badge&logo=cloudflare)](https://new.acmetocasino.com)
-[![License — Personal](https://img.shields.io/badge/license-personal%20%E2%80%A2%20educational-0ea5e9?style=for-the-badge)](https://thebackendofluck.com/terms.html)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20BUSL--1.1%20(47c%2F47d)-0ea5e9?style=for-the-badge)](./LICENSE)
 
 <br />
 
@@ -104,7 +104,7 @@ O que a série cobre, com o Brasil no centro e não como nota de rodapé:
 - [Tech stack covered](#tech-stack-covered)
 - [Chapter map](#chapter-map)
 - [Pricing & bundles](#pricing--bundles)
-- [How access works](#how-access-works)
+- [Getting the code](#getting-the-code)
 - [FAQ](#faq)
 - [Author](#author)
 - [Support & contact](#support--contact)
@@ -114,11 +114,11 @@ O que a série cobre, com o Brasil no centro e não como nota de rodapé:
 
 ## About this repository
 
-This is the **public showcase** for *The Backend of Luck*. It's a navigator — a map — **not the content itself**.
+This is the **companion code** for *The Backend of Luck*, and it's public. It also works as a map of the series, so you can see which chapter belongs to which volume.
 
-The [chapter map](#chapter-map) below shows every chapter of the series and which volume it belongs to. The full chapters, scripts, diagrams and runnable examples live in **private content repositories** that buyers receive access to after redeeming a code. Print and Kindle editions are published by **Brainiacs B.V.** under the series' own ISBNs and available on Amazon.
+The [chapter map](#chapter-map) below lists every chapter of the series and the volume it belongs to. The scripts, configs, services and runnable examples are in the chapter folders of this repository, and you don't need a code, an invitation or a purchase to use them. The book text itself (the chapters and their diagrams) is the commercial product: print and Kindle editions are published by **Brainiacs B.V.** under the series' own ISBNs and are available on Amazon, and the PDF and EPUB are on Leanpub.
 
-Public showcase = marketing & navigation. Private volumes = the actual book. Live running example = [**new.acmetocasino.com**](https://new.acmetocasino.com).
+Companion code = this repository. The book = Amazon and Leanpub. Live running example = [**new.acmetocasino.com**](https://new.acmetocasino.com).
 
 ---
 
@@ -386,8 +386,8 @@ The dashboard's Cloudflare tab is monitoring a real multi-brand edge deployment.
 - **Queues** — webhook retry buffer for Stripe · Hotmart · Kirvano · Amazon with idempotency on `(provider, external_id)`.
 - **Access** — Cloudflare Access in front of the operator dashboard, `/admin` routes, and internal tooling; mobile-operator access via Access + OpenBao SSH CA (Chapter 24k).
 - **WAF** — per-country rules, managed rulesets, plus custom rate-limit burst guards on auth and payment paths.
-- **Pages** — the `tbof-access` redeem site runs as Pages + Worker split, nginx routing `/auth`, `/webhooks`, `/admin`, `/api` to the Worker and the rest to Pages.
-- **Turnstile** — anti-bot on redeem, KYC, and sign-up flows.
+- **Pages** — the `tbof-access` site (the former code-redemption site) ran as a Pages + Worker split, nginx routing `/auth`, `/webhooks`, `/admin`, `/api` to the Worker and the rest to Pages.
+- **Turnstile** — anti-bot on KYC and sign-up flows, and on the old redemption site.
 - **Routing Middleware (Next.js 16 + Cloudflare)** — region detection, jurisdiction gating, A/B split.
 - **Zero-downtime deploys** — every Worker version pinned, gradual rollout via percentage splits, instant rollback on error-rate trigger.
 - **Cost discipline** — entire demo platform runs in Cloudflare's free tier thanks to Worker bundle size control + KV read coalescing (see cost monitor screenshot above).
@@ -824,14 +824,17 @@ Kindle on any Amazon marketplace: swap the domain for `.nl`, `.de`, `.co.uk` or 
 
 ---
 
-## How access works
+## Getting the code
 
-1. **Buy** the Kindle edition on [Amazon](https://www.amazon.com/dp/B0H3W9J5NN), the DRM-free PDF and EPUB on [Leanpub](https://leanpub.com/the-backend-of-luck), or direct from [thebackendofluck.com](https://thebackendofluck.com).
-2. **Receive a code** by email (usually instant, max 10 minutes).
-3. **Redeem** at [redeem.thebackendofluck.com](https://redeem.thebackendofluck.com) with your GitHub login.
-4. **Get immediate access** — you're added as a collaborator to the private volume repo(s) your SKU grants.
+Everything in this repository is open. Clone it and use it:
 
-Codes are **one-time use**, **bound to one GitHub account**. Full policy: <https://thebackendofluck.com/access-policy.html>.
+```bash
+git clone https://github.com/thebackendofluck/book.git
+```
+
+There are no redemption codes anymore, and you don't need an invitation or proof of purchase. `redeem.thebackendofluck.com` only shows a notice saying that redemption is retired. The author prefers to keep everything open.
+
+To read the book itself, buy the Kindle edition on [Amazon](https://www.amazon.com/dp/B0H3W9J5NN), or the DRM-free PDF and EPUB on [Leanpub](https://leanpub.com/the-backend-of-luck), or direct from [thebackendofluck.com](https://thebackendofluck.com).
 
 ---
 
@@ -840,13 +843,13 @@ Codes are **one-time use**, **bound to one GitHub account**. Full policy: <https
 <details>
 <summary><strong>Is this a PDF / EPUB, or GitHub-only?</strong></summary>
 
-Primary delivery is the private GitHub repos with markdown, runnable scripts, and diagrams. PDF / EPUB are delivered through a secure channel linked from your redemption page. The book is designed for readers who want to *clone, run, and modify* the examples — not just read them.
+The book is sold as Kindle, paperback, PDF and EPUB (see [Pricing & bundles](#pricing--bundles)). This repository holds the companion code: runnable scripts, configs and services, organized by chapter. The book is designed for readers who want to *clone, run, and modify* the examples, not just read them.
 </details>
 
 <details>
-<summary><strong>Can I upgrade a single volume to a bundle later?</strong></summary>
+<summary><strong>Do I need a code or a purchase to use the code in this repository?</strong></summary>
 
-Yes. Buy the bundle SKU and redeem with the same GitHub login — your access extends to cover the additional volumes. The bundle discount already accounts for this.
+No. The repository is public, so just clone it. Redemption codes are retired. The license terms are in the [License](#license) section.
 </details>
 
 <details>
@@ -864,7 +867,7 @@ In depth. Volume 1 covers licensing, market structure, and has the dedicated **B
 <details>
 <summary><strong>Are the scripts production-grade or toy examples?</strong></summary>
 
-Production-grade — many are extracted or simplified from code the author has shipped to operators. Each volume's `scripts/chapter-NN/` has a README explaining prerequisites, how to run, and security notes.
+Production-grade — many are extracted or simplified from code the author has shipped to operators. Check the chapter folder for a README with prerequisites and how to run it, and read the code before running anything against a real environment.
 </details>
 
 <details>
@@ -876,19 +879,19 @@ Yes. <https://new.acmetocasino.com> is the live dev platform — 43 playable gam
 <details>
 <summary><strong>What's the refund policy?</strong></summary>
 
-Gateway-specific refund windows (typically 7–14 days). Refunds trigger automatic collaborator revocation. Full terms at <https://thebackendofluck.com/refund.html>.
+Gateway-specific refund windows (typically 7 to 14 days). Full terms at <https://thebackendofluck.com/refund.html>. Refunds don't affect this repository, which stays open.
 </details>
 
 <details>
-<summary><strong>Can I resell or share my code?</strong></summary>
+<summary><strong>Can I reuse or share the code?</strong></summary>
 
-No. One-time use, bound to one GitHub account. Reselling or sharing voids access. See [Terms of Service](https://thebackendofluck.com/terms.html).
+Yes, under the license in this repository: Apache-2.0, except chapters `47c` and `47d`, which are BUSL-1.1 and convert to Apache-2.0 on 2030-08-28. See [`LICENSE`](./LICENSE). The book text is separate and isn't licensed for resale or redistribution. See [Terms of Service](https://thebackendofluck.com/terms.html).
 </details>
 
 <details>
 <summary><strong>Are updates included?</strong></summary>
 
-Yes. New chapters and revisions are pushed to the private volume repos you have access to. You keep getting updates as long as your access is valid.
+Code fixes and new examples land in this repository, so pull to get them. For the book, Leanpub gives you every future update of the edition you bought.
 </details>
 
 ---
@@ -903,7 +906,7 @@ Not a reviewer, not a pundit. *From the trenches.*
 
 ## Support & contact
 
-- **General / access / redeem help:** [`support@backendofluck.com`](mailto:support@backendofluck.com)
+- **General / access help:** [`support@backendofluck.com`](mailto:support@backendofluck.com)
 - **Privacy / data request (GDPR/LGPD):** [`privacy@backendofluck.com`](mailto:privacy@backendofluck.com)
 - **Data Protection Officer:** [`dpo@backendofluck.com`](mailto:dpo@backendofluck.com)
 
@@ -927,6 +930,6 @@ The **book itself** (its text, chapters, and diagrams) is a separate commercial 
 
 ### [or get the PDF and EPUB on Leanpub →](https://leanpub.com/the-backend-of-luck)
 
-<sub>© 2026 Backend of Luck · [Privacy](https://thebackendofluck.com/privacy.html) · [Terms](https://thebackendofluck.com/terms.html) · [Refund](https://thebackendofluck.com/refund.html) · [Access policy](https://thebackendofluck.com/access-policy.html)</sub>
+<sub>© 2026 Backend of Luck · [Privacy](https://thebackendofluck.com/privacy.html) · [Terms](https://thebackendofluck.com/terms.html) · [Refund](https://thebackendofluck.com/refund.html)</sub>
 
 </div>
