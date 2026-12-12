@@ -61,7 +61,7 @@ log "Generating self-signed TLS certificate for MinIO..."
 mkdir -p "${CERT_DIR}"
 
 if [[ ! -f "${CERT_DIR}/public.crt" ]]; then
-    openssl req -new -newkey rsa:2048 -days 3650 -nodes -x509 \
+    openssl req -new -newkey rsa:3072 -days 3650 -nodes -x509 \
         -subj "/CN=localhost" \
         -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
         -keyout "${CERT_DIR}/private.key" \

@@ -18,7 +18,7 @@
 #   - Associated security policy using the most restrictive modern TLS
 #
 # CloudFront PQC Status (as of 2025):
-#   CloudFront automatically negotiates X25519Kyber768 hybrid key exchange
+#   CloudFront automatically negotiates X25519MLKEM768 hybrid key exchange
 #   when both the client and CloudFront's edge PoP support it. No explicit
 #   configuration is required — CloudFront enables PQC hybrid by default
 #   for TLS 1.3 connections.
@@ -256,14 +256,14 @@ resource "aws_cloudfront_distribution" "igaming" {
       origin_ssl_protocols = ["TLSv1.2"]
 
       # These settings control CloudFront→origin TLS timeouts
-      origin_read_timeout    = 30
+      origin_read_timeout      = 30
       origin_keepalive_timeout = 5
     }
 
     # Custom headers sent to origin to verify requests come via CloudFront
     custom_header {
       name  = "X-CloudFront-Secret"
-      value = "replace-with-secretsmanager-value"  # Use aws_secretsmanager_secret in prod
+      value = "replace-with-secretsmanager-value" # Use aws_secretsmanager_secret in prod
     }
   }
 
@@ -290,13 +290,13 @@ resource "aws_cloudfront_distribution" "igaming" {
   # Ordered cache behavior — static game assets (long-lived cache)
   # ---------------------------------------------------------------------------
   ordered_cache_behavior {
-    path_pattern             = "/static/*"
-    target_origin_id         = var.origin_id
-    viewer_protocol_policy   = "redirect-to-https"
-    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
-    cached_methods           = ["GET", "HEAD"]
-    compress                 = true
-    cache_policy_id          = aws_cloudfront_cache_policy.static_assets.id
+    path_pattern           = "/static/*"
+    target_origin_id       = var.origin_id
+    viewer_protocol_policy = "redirect-to-https"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+    compress               = true
+    cache_policy_id        = aws_cloudfront_cache_policy.static_assets.id
   }
 
   # ---------------------------------------------------------------------------
@@ -322,13 +322,13 @@ resource "aws_cloudfront_distribution" "igaming" {
   #   - CloudFront automatically negotiates PQC hybrid KEM when available
   #   - Cipher suites: AES-128-GCM, AES-256-GCM, CHACHA20-POLY1305
   #
-  # To observe PQC negotiation: curl --tlsv1.3 --curves X25519Kyber768Draft00 \
+  # To observe PQC negotiation: curl --tlsv1.3 --curves X25519MLKEM768 \
   #   https://<distribution-domain> -v 2>&1 | grep "SSL connection"
   # ---------------------------------------------------------------------------
   viewer_certificate {
-    acm_certificate_arn            = var.cf_acm_certificate_arn
-    ssl_support_method             = "sni-only"
-    minimum_protocol_version       = "TLSv1.2_2021"
+    acm_certificate_arn      = var.cf_acm_certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   # Geographic restrictions (iGaming compliance — restrict sanctioned countries)

@@ -50,7 +50,7 @@
 //! | `PKCS11_LIB`          | (required)                 | Path to yubihsm_pkcs11.so            |
 //! | `HSM_SLOT`            | `0`                        | PKCS#11 slot index                   |
 //! | `HSM_PIN`             | (required)                 | YubiHSM auth PIN (`0001<password>`)  |
-//! | `DATABASE_URL`        | (required)                 | PostgreSQL connection string         |
+//! | `DATABASE_URL`        | (required)                 | PostgreSQL connection string (production: add `sslmode=verify-full&sslrootcert=<ca.pem>`) |
 //! | `BIND_ADDR`           | `0.0.0.0:8080`             | TCP bind address                     |
 //! | `SEED_POOL_MAX`       | `1000`                     | Maximum seed pool size               |
 //! | `AUDIT_BATCH_SIZE`    | `1000`                     | Audit entries per HSM checkpoint     |
@@ -184,6 +184,17 @@ async fn main() -> anyhow::Result<()> {
 
     // ── Step 7: Audit chain ───────────────────────────────────────────────────
     tracing::info!("connecting to PostgreSQL");
+    // Production deployments should use `sslmode=verify-full` so the server
+    // certificate and host name are checked. The TLS stack offers the hybrid
+    // X25519MLKEM768 key exchange first, but only when the server supports TLS
+    // 1.3 and that group; otherwise it falls back to classical groups.
+    if !database_url.contains("sslmode=verify-full") {
+        tracing::warn!(
+            "DATABASE_URL does not set sslmode=verify-full; \
+             use it outside local development"
+        );
+    }
+
     let db = PgPoolOptions::new()
         .max_connections(20)
         .connect(&database_url)

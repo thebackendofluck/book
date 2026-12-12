@@ -56,6 +56,49 @@ pub mod hkdf;
 pub mod seed_pool;
 pub mod session;
 
+/// Signature algorithm used for HSM-backed signatures.
+///
+/// The identifier is stored next to every persisted signature so a verifier
+/// knows which algorithm to apply, and so signatures can be migrated to a
+/// post-quantum or hybrid scheme later without guessing from the byte length.
+///
+/// Only ECDSA P-256 exists today. The YubiHSM 2 cannot do ML-DSA, so a
+/// `MlDsa65` variant (and a hybrid such as ECDSA P-256 + ML-DSA-65) should be
+/// added here only once an HSM or a separate signing service supports it. Add
+/// the new variant, its `as_str` / `FromStr` mapping, and a signing path;
+/// stored rows with older identifiers stay verifiable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignatureAlgorithm {
+    /// ECDSA over NIST P-256 with SHA-256 (PKCS#11 `CKM_ECDSA_SHA256`).
+    EcdsaP256Sha256,
+}
+
+impl SignatureAlgorithm {
+    /// Stable identifier persisted in the database `alg` columns.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::EcdsaP256Sha256 => "ecdsa-p256-sha256",
+        }
+    }
+}
+
+impl std::fmt::Display for SignatureAlgorithm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl std::str::FromStr for SignatureAlgorithm {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "ecdsa-p256-sha256" => Ok(Self::EcdsaP256Sha256),
+            other => Err(format!("unknown signature algorithm: {other}")),
+        }
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Error type
 // ─────────────────────────────────────────────────────────────────────────────
@@ -466,6 +509,25 @@ impl HsmClient {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn signature_algorithm_round_trips() {
+        use super::SignatureAlgorithm;
+        let alg = SignatureAlgorithm::EcdsaP256Sha256;
+        assert_eq!(alg.as_str(), "ecdsa-p256-sha256");
+        assert_eq!(alg.as_str().parse::<SignatureAlgorithm>(), Ok(alg));
+        assert!("ml-dsa-65".parse::<SignatureAlgorithm>().is_err());
+    }
+
+    /// The Postgres TLS link must offer the post-quantum hybrid group first.
+    /// This guards against a feature change silently switching to the ring
+    /// provider or dropping `prefer-post-quantum`.
+    #[test]
+    fn default_tls_provider_prefers_x25519mlkem768() {
+        use rustls::NamedGroup;
+        let provider = rustls::crypto::aws_lc_rs::default_provider();
+        assert_eq!(provider.kx_groups[0].name(), NamedGroup::X25519MLKEM768);
+    }
+
     /// Verifies that `HsmError` variants produce human-readable messages.
     /// Smoke test — does not require hardware.
     #[test]

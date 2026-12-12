@@ -268,7 +268,7 @@ generate_server_certificate() {
     log_info "Generating server certificate for network: $network_name ($domain)"
     
     # Generate private key
-    openssl genrsa -out "${CERTS_DIR}/server-${network_name}.key" 2048
+    openssl genrsa -out "${CERTS_DIR}/server-${network_name}.key" 3072
     
     # Create certificate signing request
     cat > "${CONFIG_DIR}/server-${network_name}.conf" << EOF
@@ -322,7 +322,7 @@ generate_client_certificate() {
     log_info "Generating client certificate for $client_name in $network_name"
     
     # Generate private key
-    openssl genrsa -out "${CERTS_DIR}/client-${client_name}.key" 2048
+    openssl genrsa -out "${CERTS_DIR}/client-${client_name}.key" 3072
     
     # Create certificate signing request
     cat > "${CONFIG_DIR}/client-${client_name}.conf" << EOF
@@ -371,8 +371,43 @@ EOF
 }
 
 # Create Docker Compose configuration
+# Pick the TLS key exchange group list for nginx.
+#
+# X25519MLKEM768 is the hybrid post-quantum group (X25519 + ML-KEM-768). It
+# protects recorded traffic against a future quantum attacker (harvest now,
+# decrypt later). nginx only accepts it when it is built against OpenSSL 3.5 or
+# newer; older OpenSSL fails config load on an unknown group name. So we ask the
+# nginx image what OpenSSL it was built with and fall back to classical groups.
+# Set NGINX_TLS_GROUPS to override (for example when docker is not available
+# on this host and you know the image is new enough).
+nginx_tls_groups() {
+    local classic="X25519:prime256v1"
+    local hybrid="X25519MLKEM768:X25519:prime256v1"
+
+    if [[ -n "${NGINX_TLS_GROUPS:-}" ]]; then
+        echo "$NGINX_TLS_GROUPS"
+        return
+    fi
+
+    local ver=""
+    if command -v docker >/dev/null 2>&1; then
+        ver=$(docker run --rm --entrypoint nginx nginx:alpine -V 2>&1 \
+            | sed -n 's/.*built with OpenSSL \([0-9]*\.[0-9]*\).*/\1/p' | head -n1 || true)
+    fi
+
+    local major="${ver%%.*}" minor="${ver##*.}"
+    if [[ -n "$ver" && "$major" -ge 3 && ( "$major" -gt 3 || "$minor" -ge 5 ) ]]; then
+        echo "$hybrid"
+    else
+        log_warn "nginx image OpenSSL is '${ver:-unknown}' (need 3.5+); using classical groups without ML-KEM" >&2
+        echo "$classic"
+    fi
+}
+
 create_docker_compose() {
     local network_name="$1"
+    local tls_groups
+    tls_groups="$(nginx_tls_groups)"
     local network_id="${network_name#network-}"
     
     log_info "Creating Docker Compose configuration for $network_name"
@@ -442,8 +477,13 @@ http {
     error_log /var/log/nginx/error.log;
 
     # SSL/TLS configuration
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers ECDHE-RSA-AES256-GCM-SHA512:DHE-RSA-AES256-GCM-SHA512:ECDHE-RSA-AES256-GCM-SHA384;
+    # TLS 1.3 only. Every client of this internal mTLS network is ours, so there
+    # is no reason to carry TLS 1.2. TLS 1.3 cipher suites are fixed by OpenSSL
+    # (AES-GCM, ChaCha20), so no ssl_ciphers list is needed.
+    ssl_protocols TLSv1.3;
+    # Key exchange groups. A hybrid group is added only when the nginx image's
+    # OpenSSL supports it (3.5+); see nginx_tls_groups in this script.
+    ssl_ecdh_curve ${tls_groups};
     ssl_prefer_server_ciphers off;
     ssl_session_cache shared:SSL:10m;
     ssl_session_timeout 10m;

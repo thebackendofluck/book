@@ -300,7 +300,7 @@ class YubiHSMKeyHierarchy:
             {
                 "id": 202,
                 "label": "ssl-key-template",
-                "algorithm": ALGORITHM.RSA_2048,
+                "algorithm": ALGORITHM.RSA_3072,
                 "capabilities": CAPABILITY.SIGN_PKCS | CAPABILITY.SIGN_PSS,
                 "description": "SSL/TLS key template"
             }
@@ -406,9 +406,9 @@ class YubiHSMKeyHierarchy:
                     label=f"db-sign-{db_name}",
                     domains=DOMAIN.DOMAIN_2,
                     capabilities=CAPABILITY.SIGN_PKCS,
-                    algorithm=ALGORITHM.RSA_2048
+                    algorithm=ALGORITHM.RSA_3072
                 )
-                algorithm = "RSA2048"
+                algorithm = "RSA3072"
                 capabilities = ["SIGN_PKCS"]
 
             metadata = KeyMetadata(
@@ -446,9 +446,9 @@ class YubiHSMKeyHierarchy:
                     label=f"ssl-rsa-{domain}",
                     domains=DOMAIN.DOMAIN_3,
                     capabilities=CAPABILITY.SIGN_PKCS,
-                    algorithm=ALGORITHM.RSA_2048
+                    algorithm=ALGORITHM.RSA_3072
                 )
-                algorithm = "RSA2048"
+                algorithm = "RSA3072"
             else:
                 key = AsymmetricKey.generate_ec(
                     session=self.session,

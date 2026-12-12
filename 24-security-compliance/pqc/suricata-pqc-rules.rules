@@ -28,22 +28,23 @@
 
 
 # ---------------------------------------------------------------------------
-# Rule 9001000 — Detect TLS ClientHello with ML-KEM-768 / Kyber768 key share
+# Rule 9001000 — Detect TLS ClientHello with the legacy Kyber768 draft key share
 #
 # The TLS ClientHello key_share extension carries the client's key exchange
-# contribution. For ML-KEM-768 / X25519Kyber768Draft00, the named group ID
-# is 0x6399 (25497 decimal). Detecting this tells us which clients are
-# attempting PQC-capable handshakes — useful for adoption monitoring and
-# ensuring PQC-capable servers are reachable.
+# contribution. The pre-standard X25519Kyber768Draft00 hybrid uses named
+# group 0x6399 (25497 decimal). Current browsers and OpenSSL 3.5 no longer
+# send it, so a hit means an old client. The final ML-KEM hybrid
+# (X25519MLKEM768, 0x11EC) is covered by rule 9001001 below. Watching both
+# shows PQC adoption and how many legacy clients remain.
 #
 # TLS extension type 0x0033 = supported_groups / key_share (TLS 1.3)
-# Named group 0x6399 = X25519Kyber768Draft00
-# Named group 0x11ec = x25519mlkem768 (IETF final name)
+# Named group 0x6399 = X25519Kyber768Draft00 (obsolete draft)
+# Named group 0x11ec = X25519MLKEM768 (final, FIPS 203 based)
 #
 # Alert action: use 'alert' (not 'drop') — this is normal, expected traffic
 # ---------------------------------------------------------------------------
 alert tls $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (
-    msg:"PQC-MONITOR TLS ClientHello with ML-KEM-768 (X25519Kyber768Draft00) key share detected";
+    msg:"PQC-MONITOR TLS ClientHello with legacy X25519Kyber768Draft00 key share detected";
     flow:established,to_server;
     tls.version:1.3;
     content:"|00 33|";      # key_share extension type
@@ -60,14 +61,14 @@ alert tls $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (
 
 
 # ---------------------------------------------------------------------------
-# Rule 9001001 — Detect TLS ClientHello with x25519mlkem768 (IETF final name)
+# Rule 9001001 — Detect TLS ClientHello with X25519MLKEM768 (final name)
 #
-# The IETF standardised name uses a different codepoint: 0x11ec (4588 decimal)
-# for x25519mlkem768 (draft-kwiatkowski-tls-ecdhe-mlkem).
-# Chrome 131+ and Firefox 132+ may use this codepoint instead of 0x6399.
+# The final hybrid uses codepoint 0x11ec (4588 decimal) for X25519MLKEM768
+# (draft-ietf-tls-ecdhe-mlkem). Chrome 131+ and Firefox 132+ send this
+# codepoint instead of 0x6399, so this is the rule most traffic will hit.
 # ---------------------------------------------------------------------------
 alert tls $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (
-    msg:"PQC-MONITOR TLS ClientHello with x25519mlkem768 (IETF) key share detected";
+    msg:"PQC-MONITOR TLS ClientHello with X25519MLKEM768 (0x11ec) key share detected";
     flow:established,to_server;
     tls.version:1.3;
     content:"|00 33|";      # key_share extension type

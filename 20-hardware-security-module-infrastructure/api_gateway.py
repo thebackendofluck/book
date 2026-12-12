@@ -15,6 +15,7 @@ Provides secure REST API access to YubiHSM 2 operations with mTLS authentication
 """
 
 import os
+import ssl
 import logging
 import json
 from datetime import datetime
@@ -374,7 +375,7 @@ async def generate_key(key_req: KeyGenerationRequest, request: Request):
                 label=f'rsa-{key_req.name}',
                 domains=key_req.domains,
                 capabilities=CAPABILITY.SIGN_PKCS | CAPABILITY.SIGN_PSS | CAPABILITY.DECRYPT_PKCS,
-                key_size=key_req.key_size or 2048
+                key_size=key_req.key_size or 3072
             )
         elif key_req.algorithm.upper() == 'ECC':
             curve_map = {
@@ -461,6 +462,18 @@ async def get_stats(request: Request):
         raise HTTPException(status_code=500, detail="Internal server error")
 
 if __name__ == "__main__":
+    # Post-quantum note: uvicorn builds its own SSLContext from the cert/key
+    # paths below, so the key exchange groups are whatever the linked OpenSSL
+    # offers by default. The hybrid group X25519MLKEM768 is on by default in
+    # OpenSSL 3.5 and newer, so Python must be linked against OpenSSL 3.5+ for
+    # clients to negotiate it. Python's ssl module can only pick groups itself
+    # from 3.15 (SSLContext.set_groups), and uvicorn does not expose that yet.
+    logger.info("TLS backend: %s", ssl.OPENSSL_VERSION)
+    if ssl.OPENSSL_VERSION_INFO < (3, 5):
+        logger.warning(
+            "OpenSSL < 3.5: hybrid post-quantum key exchange (X25519MLKEM768) "
+            "is not available on this listener"
+        )
     uvicorn.run(
         "api_gateway:app",
         host=API_HOST,

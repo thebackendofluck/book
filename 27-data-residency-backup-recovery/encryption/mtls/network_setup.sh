@@ -205,7 +205,7 @@ generate_server_certificate() {
 
     log_info "Generating server certificate for network: $network_name ($domain)"
 
-    openssl genrsa -out "${CERTS_DIR}/server-${network_name}.key" 2048
+    openssl genrsa -out "${CERTS_DIR}/server-${network_name}.key" 3072
 
     cat > "${CONFIG_DIR}/server-${network_name}.conf" << EOF
 [req]
@@ -254,7 +254,7 @@ generate_client_certificate() {
 
     log_info "Generating client certificate for $client_name in $network_name"
 
-    openssl genrsa -out "${CERTS_DIR}/client-${client_name}.key" 2048
+    openssl genrsa -out "${CERTS_DIR}/client-${client_name}.key" 3072
 
     cat > "${CONFIG_DIR}/client-${client_name}.conf" << EOF
 [req]

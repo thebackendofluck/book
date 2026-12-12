@@ -110,7 +110,7 @@ psql_test "No client cert" "no" \
 info "Test 3: Connect with WRONG (self-signed) client certificate (should fail)"
 WRONG_KEY=$(mktemp /tmp/wrong-XXXXXX.key)
 WRONG_CERT=$(mktemp /tmp/wrong-XXXXXX.crt)
-openssl req -x509 -newkey rsa:2048 -keyout "$WRONG_KEY" -out "$WRONG_CERT" \
+openssl req -x509 -newkey rsa:3072 -keyout "$WRONG_KEY" -out "$WRONG_CERT" \
     -days 1 -nodes -subj "/CN=${APP_USER}" -sha256 >/dev/null 2>&1
 psql_test "Wrong client cert (self-signed, not from our CA)" "no" \
     "sslmode=verify-full sslcert=${WRONG_CERT} sslkey=${WRONG_KEY} sslrootcert=${CA_CERT}"
@@ -126,7 +126,7 @@ info "Test 5: Connect with EXPIRED client certificate (should fail)"
 EXP_KEY=$(mktemp /tmp/expired-XXXXXX.key)
 EXP_CSR=$(mktemp /tmp/expired-XXXXXX.csr)
 EXP_CERT=$(mktemp /tmp/expired-XXXXXX.crt)
-openssl genrsa -out "$EXP_KEY" 2048 >/dev/null 2>&1
+openssl genrsa -out "$EXP_KEY" 3072 >/dev/null 2>&1
 openssl req -new -key "$EXP_KEY" -out "$EXP_CSR" -subj "/CN=${APP_USER}" >/dev/null 2>&1
 # Issue cert that expired 1 day ago
 openssl x509 -req -in "$EXP_CSR" \

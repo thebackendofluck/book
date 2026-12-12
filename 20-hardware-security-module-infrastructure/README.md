@@ -86,6 +86,30 @@ bash generate_compliance_report.sh
 
 All scripts assume the YubiHSM 2 connector is accessible only on localhost. Never expose port 12345 externally. Key ceremonies for master key generation should follow the `ansible/` playbook with a quorum of operators present. TRNG entropy quality must score ≥ 7.99 bits/byte (test included in `make test-security`).
 
+## Post-quantum readiness
+
+Recorded traffic can be decrypted later by a quantum computer (harvest now, decrypt later), so key exchange is the urgent part. Signatures matter later. NIST IR 8547 deprecates RSA, ECDSA, ECDH and EdDSA after 2030 and disallows them after 2035. CNSA 2.0 sets 2030 to 2033 as exclusive-use dates for most categories.
+
+What changed here:
+
+- Postgres client TLS in `rust-hsm-platform/` prefers the hybrid group X25519MLKEM768 (rustls with aws-lc-rs).
+- `network_mtls_setup.sh` configures nginx for TLS 1.3 with `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1`. The hybrid group is only included when the nginx image reports OpenSSL 3.5 or newer, because older builds refuse an unknown group name. Set `NGINX_TLS_GROUPS` to override. The made-up `-SHA512` GCM suites were removed.
+- New RSA keys and certificates default to 3072 bits (the NIST 128-bit floor) in the mTLS scripts, the API gateway and the YubiHSM key hierarchy (`ALGORITHM.RSA_3072`).
+- `api_gateway.py` logs the OpenSSL version at startup and warns below 3.5. Hybrid key exchange there needs Python linked to OpenSSL 3.5 or newer. Python 3.15 adds `SSLContext.set_groups()`, but uvicorn does not expose it yet.
+
+Not possible yet:
+
+- The YubiHSM 2 has no ML-KEM or ML-DSA firmware (FIPS 140-3 cert #5302 lists no PQC), so HSM-held signing keys stay RSA or ECDSA. AWS CloudHSM ML-DSA is preview only.
+- AES-256 key wrapping and the HMAC-SHA256 audit chain are already quantum-safe.
+
+To verify a listener (needs OpenSSL 3.5+ on the client):
+
+```bash
+openssl s_client -groups X25519MLKEM768 -connect host:port </dev/null 2>&1 | grep -i "negotiated\|group"
+```
+
+Look for `Negotiated TLS1.3 group: X25519MLKEM768`. If the server lacks support, the handshake fails or falls back, depending on the groups you offer.
+
 ## Related
 
 - See Chapter 20 in the book for HSM key hierarchy design and GLI-19 compliance validation.

@@ -54,7 +54,7 @@ use sqlx::{PgPool, Row};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::hsm::{epoch::EpochManager, HsmClient, HsmError};
+use crate::hsm::{epoch::EpochManager, HsmClient, HsmError, SignatureAlgorithm};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Error type
@@ -109,6 +109,7 @@ pub enum AuditError {
 ///   entry_count   INT NOT NULL,
 ///   batch_hash    CHAR(64) NOT NULL,
 ///   hsm_signature TEXT NOT NULL,  -- ECDSA P-256, YubiHSM 2
+///   alg           TEXT NOT NULL DEFAULT 'ecdsa-p256-sha256',
 ///   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 /// );
 /// ```
@@ -333,14 +334,15 @@ impl AuditChain {
         sqlx::query(
             r#"
             INSERT INTO audit_checkpoints
-                (last_sequence, entry_count, batch_hash, hsm_signature, created_at)
-            VALUES ($1, $2, $3, $4, NOW())
+                (last_sequence, entry_count, batch_hash, hsm_signature, alg, created_at)
+            VALUES ($1, $2, $3, $4, $5, NOW())
             "#
         )
         .bind(last_sequence as i64)
         .bind(entry_count as i32)
         .bind(hex::encode(&batch_hash))
         .bind(hex::encode(&signature))
+        .bind(SignatureAlgorithm::EcdsaP256Sha256.as_str())
         .execute(&mut *pg_tx)
         .await?;
 

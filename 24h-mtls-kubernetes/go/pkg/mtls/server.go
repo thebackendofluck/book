@@ -146,11 +146,7 @@ func NewMTLSServer(addr string, handler http.Handler, cw *CertWatcher, allowedCa
 
 	tlsCfg := &tls.Config{
 		MinVersion: tls.VersionTLS13,
-		// TLS 1.3 cipher suites are fixed; this has no effect but documents intent
-		CurvePreferences: []tls.CurveID{
-			tls.X25519,
-			tls.CurveP256,
-		},
+		CurvePreferences: preferredCurves(),
 		// GetConfigForClient runs on every handshake, so GetCertificate and
 		// ClientCAs are read fresh from the reloading CertWatcher each time
 		// instead of being captured once at server start. A rotated or
@@ -162,10 +158,7 @@ func NewMTLSServer(addr string, handler http.Handler, cw *CertWatcher, allowedCa
 				ClientAuth:     tls.RequireAndVerifyClientCert,
 				ClientCAs:      cw.ClientPool(),
 				MinVersion:     tls.VersionTLS13,
-				CurvePreferences: []tls.CurveID{
-					tls.X25519,
-					tls.CurveP256,
-				},
+				CurvePreferences: preferredCurves(),
 				// VerifyConnection (rather than VerifyPeerCertificate) also
 				// runs on resumed sessions, so the caller allowlist cannot
 				// be bypassed via session resumption.
@@ -190,6 +183,19 @@ func NewMTLSServer(addr string, handler http.Handler, cw *CertWatcher, allowedCa
 		ReadTimeout:  30 * time.Second,
 		WriteTimeout: 30 * time.Second,
 		IdleTimeout:  120 * time.Second,
+	}
+}
+
+// preferredCurves returns the key exchange groups for the mTLS server.
+// Setting CurvePreferences replaces Go's defaults, so the hybrid
+// post-quantum group must be listed explicitly or it is silently dropped.
+// X25519MLKEM768 (Go 1.24+) comes first, with classical groups as fallback
+// for peers that do not support it.
+func preferredCurves() []tls.CurveID {
+	return []tls.CurveID{
+		tls.X25519MLKEM768,
+		tls.X25519,
+		tls.CurveP256,
 	}
 }
 

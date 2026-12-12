@@ -21,7 +21,7 @@
 #   SERVER_CN       - Server common name (default: "api-gateway.local")
 #   CLIENT_CNS      - Space-separated client CN list (default: "client1 client2")
 #   CERT_VALIDITY   - Certificate validity in days (default: 365)
-#   KEY_SIZE        - RSA key size (default: 2048)
+#   KEY_SIZE        - RSA key size (default: 3072)
 
 set -e
 
@@ -31,7 +31,7 @@ CA_CN=${CA_CN:-"HSM API Gateway CA"}
 SERVER_CN=${SERVER_CN:-"api-gateway.local"}
 CLIENT_CNS=${CLIENT_CNS:-"client1 client2"}
 CERT_VALIDITY=${CERT_VALIDITY:-365}
-KEY_SIZE=${KEY_SIZE:-2048}
+KEY_SIZE=${KEY_SIZE:-3072}
 
 # Colors for output
 RED='\033[0;31m'
