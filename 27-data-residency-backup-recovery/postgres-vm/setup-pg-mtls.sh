@@ -107,7 +107,7 @@ generate_certs() {
     pass "CA: ${CA_DIR}/ca.crt (${CA_DAYS} days)"
 
     info "Generating server certificate for ${PG_HOST}..."
-    openssl genrsa -out "${CA_DIR}/server.key" 2048
+    openssl genrsa -out "${CA_DIR}/server.key" 3072
     openssl req -new -key "${CA_DIR}/server.key" -out "${CA_DIR}/server.csr" \
         -subj "/CN=${PG_HOST}/O=Casino/OU=Database"
     openssl x509 -req -in "${CA_DIR}/server.csr" \
@@ -117,7 +117,7 @@ generate_certs() {
     pass "Server cert: ${CA_DIR}/server.crt (${CERT_DAYS} days)"
 
     info "Generating client certificate for application user: ${APP_USER}..."
-    openssl genrsa -out "${CA_DIR}/client-${APP_USER}.key" 2048
+    openssl genrsa -out "${CA_DIR}/client-${APP_USER}.key" 3072
     openssl req -new -key "${CA_DIR}/client-${APP_USER}.key" \
         -out "${CA_DIR}/client-${APP_USER}.csr" \
         -subj "/CN=${APP_USER}/O=Casino/OU=App"

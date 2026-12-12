@@ -249,6 +249,27 @@ test_security_features() {
         log_error "✗ WireGuard script input validation failed"
     fi
 
+    # Test 4: Crypto parameters (RSA >= 3072, no invalid cipher suites)
+    log_test "Test 4: Crypto parameters check"
+    if grep -nE 'genrsa .* (1024|2048)$' "$MTLS_SCRIPT" >/dev/null; then
+        echo "✗ mTLS script generates RSA keys below 3072 bits" >> "$security_results"
+        log_error "✗ mTLS script generates RSA keys below 3072 bits"
+    else
+        echo "✓ RSA keys are 3072 bits or larger" >> "$security_results"
+        log_test "✓ RSA keys are 3072 bits or larger"
+    fi
+
+    if grep -qE 'SHA512[:;]' <(grep 'ssl_ciphers' "$MTLS_SCRIPT"); then
+        echo "✗ nginx config lists nonexistent -SHA512 GCM suites" >> "$security_results"
+        log_error "✗ nginx config lists nonexistent -SHA512 GCM suites"
+    elif grep -q 'ssl_ecdh_curve' "$MTLS_SCRIPT"; then
+        echo "✓ nginx key exchange groups are configured" >> "$security_results"
+        log_test "✓ nginx key exchange groups are configured"
+    else
+        echo "✗ nginx key exchange groups not configured" >> "$security_results"
+        log_error "✗ nginx key exchange groups not configured"
+    fi
+
     log_test "Security features tests completed"
 }
 

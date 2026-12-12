@@ -20,7 +20,8 @@ CA_CN=${CA_CN:-"YubiHSM API Gateway CA"}
 SERVER_CN=${SERVER_CN:-"api-gateway.local"}
 CLIENT_CNS=${CLIENT_CNS:-"client1 client2"}  # Space-separated list
 CERT_VALIDITY=${CERT_VALIDITY:-365}
-KEY_SIZE=${KEY_SIZE:-2048}
+# RSA 3072 is the NIST 128-bit security floor; 2048 is only ~112-bit.
+KEY_SIZE=${KEY_SIZE:-3072}
 
 # Colors for output
 RED='\033[0;31m'

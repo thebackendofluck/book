@@ -93,7 +93,7 @@ bao write pki-mtls/roles/worker-client \
     server_flag=false \
     max_ttl=8760h \
     key_type=rsa \
-    key_bits=2048
+    key_bits=3072
 log "Role worker-client created"
 
 # ── Step 4: Issue client certificate ─────────────────────────────────────────

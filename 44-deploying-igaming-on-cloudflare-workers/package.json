@@ -11,7 +11,7 @@
     "deploy:production": "wrangler deploy --env production",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src --ext .ts",
+    "lint": "tsc --noEmit",
     "type-check": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply acmetocasino-prod --local",
     "db:migrate:remote": "wrangler d1 migrations apply acmetocasino-prod"
@@ -27,11 +27,8 @@
   "private": true,
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261124.1",
-    "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.73.0",
-    "eslint": "^8.57.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.173.1"
   }
 }

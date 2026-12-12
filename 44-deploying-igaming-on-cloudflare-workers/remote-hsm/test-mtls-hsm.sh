@@ -98,7 +98,7 @@ if [ "${CODE}" = "401" ]; then pass "T3: valid cert + wrong key -> 401"; else fa
 
 # ── T4: Self-signed attacker cert (wrong CA) ──────────────────────────────────
 info "T4: Self-signed attacker cert (wrong CA)"
-openssl req -x509 -newkey rsa:2048 \
+openssl req -x509 -newkey rsa:3072 \
     -keyout /tmp/attacker.key -out /tmp/attacker.crt \
     -days 1 -nodes -subj "/CN=attacker" 2>/dev/null
 CODE=$(${CURL_BASE} \

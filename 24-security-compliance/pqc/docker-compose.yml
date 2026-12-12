@@ -22,15 +22,15 @@
 #   # Start the environment
 #   docker compose up -d
 #
-#   # Run a PQC handshake test (X25519Kyber768)
+#   # Run a PQC handshake test (X25519MLKEM768)
 #   docker compose run --rm curl-oqs \
-#     curl -v --curves X25519Kyber768Draft00 \
+#     curl -v --curves X25519MLKEM768 \
 #     https://nginx-pqc/healthz
 #
 #   # Check which cipher was negotiated
 #   docker compose run --rm curl-oqs \
 #     curl -v --tls13-ciphers TLS_AES_256_GCM_SHA384 \
-#     --curves X25519Kyber768Draft00:X25519 \
+#     --curves X25519MLKEM768:X25519 \
 #     https://nginx-pqc/api/v1/echo -d '{"test":"pqc"}'
 #
 #   # Issue a test certificate from step-ca
@@ -51,18 +51,20 @@
 services:
 
   # ---------------------------------------------------------------------------
-  # nginx-pqc: Nginx with OQS provider (supports PQC hybrid key exchange)
+  # nginx-pqc: Nginx on OpenSSL 3.5 (native ML-KEM hybrid key exchange)
   #
-  # Image: openquantumsafe/nginx — pre-built with liboqs + oqs-provider
+  # Image: official nginx 1.30 on Alpine 3.24, built with OpenSSL 3.5.x.
+  # The openquantumsafe/nginx image only publishes "latest" tags (no
+  # versioned tag to pin), so the official image is used instead.
   # The nginx-pqc.conf from this directory is mounted as the server config.
   #
   # PQC behaviour:
-  #   Nginx will prefer X25519Kyber768Draft00 for TLS 1.3 key exchange when
+  #   Nginx will prefer X25519MLKEM768 for TLS 1.3 key exchange when
   #   the client includes it in the key_share extension. Falls back to X25519
   #   for clients that do not support PQC.
   # ---------------------------------------------------------------------------
   nginx-pqc:
-    image: openquantumsafe/nginx:latest
+    image: nginx:1.30-alpine3.24
     container_name: igaming-nginx-pqc
     ports:
       - "443:443"
@@ -93,7 +95,7 @@ services:
     restart: unless-stopped
     labels:
       com.igaming.pqc.component: "tls-termination"
-      com.igaming.pqc.note: "X25519Kyber768Draft00 hybrid KEM enabled"
+      com.igaming.pqc.note: "X25519MLKEM768 hybrid KEM enabled"
 
 
   # ---------------------------------------------------------------------------
@@ -121,7 +123,7 @@ services:
     # Default command: test PQC handshake against nginx-pqc
     command: >
       curl -v
-      --curves X25519Kyber768Draft00:x25519mlkem768:X25519
+      --curves X25519MLKEM768:X25519
       --tls13-ciphers TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
       https://nginx-pqc/healthz
     depends_on:

@@ -1825,7 +1825,7 @@ The items below were identified during development but still require action:
 | **Flame graph timing** | TC-SEC-06 mentions flamegraph for timing analysis but it is not automated | Add to the security pipeline |
 | **WebSocket load test** | The k6 load test does not cover WebSocket connections (live casino) | Add a WebSocket scenario to the k6 script |
 | **Responsible gambling thresholds** | Affordability check (UKGC) not implemented for £2,000+/month | Implement integration with an affordability system |
-| **Quantum readiness** | Current algorithms (ECDSA P-256, Ed25519) are not quantum-safe | Monitor NIST PQC; prepare migration to ML-DSA once YubiHSM supports it |
+| **Quantum readiness** | ECDSA P-256, Ed25519, ECDH and RSA are not quantum-safe. NIST IR 8547 deprecates them after 2030 and disallows them after 2035; CNSA 2.0 sets exclusive-use dates of 2030 to 2033 for most categories. The YubiHSM 2 has no ML-KEM or ML-DSA firmware (FIPS 140-3 cert #5302, June 2026, no PQC algorithms), and AWS CloudHSM ML-DSA is preview only. AES-256 key wrapping and the HMAC-SHA256 audit chain are quantum-safe; ECDSA signatures only add non-repudiation, so a forged signature is a later problem than recorded traffic | Priority is hybrid TLS (X25519MLKEM768) on every external and inter-service listener, because of harvest-now-decrypt-later. Use RSA 3072 or larger for new keys. Plan ML-DSA signing once HSM firmware supports it; track vendor release notes |
 | **Multi-region failover** | DR assumed single-region; multi-region not documented | Define RTO/RPO for a full-region failure |
 
 ---

@@ -16,7 +16,7 @@
 # is likely to probe during a PKI audit.
 #
 # Test Matrix:
-#   T1  Valid client cert (RSA-2048, ICP-Brasil sim)       → 200 OK
+#   T1  Valid client cert (RSA-3072, ICP-Brasil sim)       → 200 OK
 #   T2  No client cert                                     → 400 / SSL failure
 #   T3  Wrong CA (untrusted issuer)                        → SSL handshake failure
 #   T4  Expired client cert                                → SSL handshake failure
@@ -97,7 +97,7 @@ generate_ca() {
     local name="$1"
     local dir="$2"
     mkdir -p "${dir}"
-    openssl req -x509 -newkey rsa:2048 -days 365 -nodes \
+    openssl req -x509 -newkey rsa:3072 -days 365 -nodes \
         -keyout "${dir}/ca.key" -out "${dir}/ca.crt" \
         -subj "/C=BR/ST=SP/O=ICP-Brasil-Sim/CN=${name}" \
         2>/dev/null
@@ -111,7 +111,7 @@ generate_client_cert() {
     local cn="${5:-${name}}"
     mkdir -p "${out_dir}"
 
-    openssl req -newkey rsa:2048 -nodes \
+    openssl req -newkey rsa:3072 -nodes \
         -keyout "${out_dir}/${name}.key" \
         -out "${out_dir}/${name}.csr" \
         -subj "/C=BR/ST=SP/O=AcmeToCasino/CN=${cn}" \
@@ -159,7 +159,7 @@ fetch_cluster_certs() {
 # ---------------------------------------------------------------------------
 
 run_t1() {
-    log_info "T1: Valid client cert (RSA-2048)"
+    log_info "T1: Valid client cert (RSA-3072)"
 
     local http_code
     http_code=$(curl -sf -o /dev/null -w "%{http_code}" \
@@ -233,7 +233,7 @@ run_t4() {
     log_info "T4: Expired client cert → rejected"
 
     # Generate cert that expired 1 day ago (days=-1 via startdate/enddate)
-    openssl req -newkey rsa:2048 -nodes \
+    openssl req -newkey rsa:3072 -nodes \
         -keyout "${CERT_DIR}/expired.key" \
         -out "${CERT_DIR}/expired.csr" \
         -subj "/C=BR/ST=SP/O=AcmeToCasino/CN=expired-client" 2>/dev/null

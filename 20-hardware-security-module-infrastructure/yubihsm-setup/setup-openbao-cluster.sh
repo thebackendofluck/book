@@ -142,7 +142,7 @@ generate_tls() {
     # Generate node certificate if not present
     if [[ ! -f "${BAO_TLS_DIR}/${NODE_ID}.crt" ]]; then
         log "Generating certificate for ${NODE_ID}"
-        openssl genrsa -out "${BAO_TLS_DIR}/${NODE_ID}.key" 2048
+        openssl genrsa -out "${BAO_TLS_DIR}/${NODE_ID}.key" 3072
         openssl req -new \
             -key "${BAO_TLS_DIR}/${NODE_ID}.key" \
             -out "${BAO_TLS_DIR}/${NODE_ID}.csr" \

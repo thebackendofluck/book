@@ -190,7 +190,7 @@ pip install yubihsm
 
 # Interactive, prompts four times (recommended for provisioning):
 yubihsm-shell --authkey 1 -a generate-asymmetric-key \\
-    -i 100 -l "RSA2048-Sign" -d 1 -c sign-pkcs,sign-pss -A rsa2048
+    -i 100 -l "RSA3072-Sign" -d 1 -c sign-pkcs,sign-pss -A rsa3072
 yubihsm-shell --authkey 1 -a generate-asymmetric-key \\
     -i 101 -l "ECDSA-P256" -d 1 -c sign-ecdsa -A ecp256
 yubihsm-shell --authkey 1 -a generate-hmac-key \\
@@ -201,8 +201,8 @@ yubihsm-shell --authkey 1 -a list-objects -d 1
 #   install -d -m 700 /run/yubihsm && umask 077
 #   systemd-ask-password "YubiHSM authkey 1:" > /run/yubihsm/authkey.pw
 #   yubihsm-shell --authkey 1 -p file:/run/yubihsm/authkey.pw \\
-#       -a generate-asymmetric-key -i 100 -l "RSA2048-Sign" -d 1 \\
-#       -c sign-pkcs,sign-pss -A rsa2048
+#       -a generate-asymmetric-key -i 100 -l "RSA3072-Sign" -d 1 \\
+#       -c sign-pkcs,sign-pss -A rsa3072
 #   shred -u /run/yubihsm/authkey.pw   # tmpfs, so this is genuinely gone
 #
 # Note the algorithm name is `ecp256`, not `ecdsa-p256`. `ecdsa-p256` is not in
@@ -299,7 +299,7 @@ echo "material, or accept N-of-N and plan custody around losing a share."
 # 8. Generate test keys
 pkcs11-tool --module /usr/lib/x86_64-linux-gnu/opensc-pkcs11.so \\
             --login --pin "$USER_PIN" \\
-            --keypairgen --key-type rsa:2048 --id 01 --label "RSA-2048"
+            --keypairgen --key-type rsa:3072 --id 01 --label "RSA-3072"
 
 pkcs11-tool --module /usr/lib/x86_64-linux-gnu/opensc-pkcs11.so \\
             --login --pin "$USER_PIN" \\

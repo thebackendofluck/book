@@ -65,7 +65,13 @@ serde       = { version = "1", features = ["derive"] }
 serde_json  = "1"
 
 # Database
-sqlx = { version = "0.8.1", features = ["postgres", "uuid", "chrono", "runtime-tokio-rustls", "rust_decimal"] }
+sqlx = { version = "0.9", features = ["postgres", "uuid", "chrono", "runtime-tokio", "tls-rustls-aws-lc-rs", "rust_decimal"] }
+
+# TLS provider. sqlx picks the aws-lc-rs provider through its own feature; this
+# direct dependency turns on `prefer-post-quantum` by feature unification so the
+# hybrid X25519MLKEM768 key exchange is offered first on the Postgres link.
+# The ring provider has no post-quantum key exchange, so it must stay out.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
 
 # Utilities
 uuid         = { version = "1", features = ["v4", "serde"] }

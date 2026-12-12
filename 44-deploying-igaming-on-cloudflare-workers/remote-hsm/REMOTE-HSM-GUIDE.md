@@ -410,7 +410,7 @@ This creates:
 - OpenBao `pki-mtls` secrets mount
 - Root CA: "AcmeToCasino mTLS CA" (RSA 4096, 5-year TTL)
 - Role `worker-client` for issuing client certs
-- Client cert: CN=cloudflare-worker-hsm-client (RSA 2048, 1-year TTL)
+- Client cert: CN=cloudflare-worker-hsm-client (RSA 3072, 1-year TTL)
 - nginx config: `/etc/nginx/sites-available/hsm-api-mtls`
 
 ### Cloudflare Workers mTLS Configuration

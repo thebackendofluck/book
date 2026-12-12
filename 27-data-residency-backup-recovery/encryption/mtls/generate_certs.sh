@@ -23,7 +23,7 @@ CA_CN=${CA_CN:-"Gaming Platform API Gateway CA"}
 SERVER_CN=${SERVER_CN:-"api-gateway.platform.local"}
 CLIENT_CNS=${CLIENT_CNS:-"payment-service game-engine"}
 CERT_VALIDITY=${CERT_VALIDITY:-365}
-KEY_SIZE=${KEY_SIZE:-2048}
+KEY_SIZE=${KEY_SIZE:-3072}
 
 # Colors for output
 RED='\033[0;31m'
