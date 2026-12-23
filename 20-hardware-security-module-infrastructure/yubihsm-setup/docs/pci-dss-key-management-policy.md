@@ -387,7 +387,7 @@ When decommissioning hardware:
 
 ### 7A.1 Background
 
-OpenBao v2.5.2 requires `CKM_AES_GCM` (PKCS#11 mechanism `0x1087`) for PKCS#11 auto-unseal. YubiHSM 2 firmware 2.4.1 (serial 36470346) does not expose `CKM_AES_GCM` via its PKCS#11 interface. This was confirmed during production hardware testing.
+OpenBao v2.5.2 requires `CKM_AES_GCM` (PKCS#11 mechanism `0x1087`) for PKCS#11 auto-unseal. YubiHSM 2 firmware 2.4.1 (serial 12345678) does not expose `CKM_AES_GCM` via its PKCS#11 interface. This was confirmed during production hardware testing.
 
 As a result, this platform uses Shamir secret sharing for OpenBao unseal (software-based, five shards, three required) rather than PKCS#11 hardware auto-unseal. The YubiHSM 2 is integrated exclusively via the OpenBao Transit engine for all application-level cryptographic operations.
 
@@ -514,7 +514,7 @@ Custodian acknowledgment forms are maintained in the Information Security docume
 |-------|-------|
 | Manufacturer | Yubico / Thales |
 | Model | YubiHSM 2 FIPS |
-| Serial Number | 36470346 |
+| Serial Number | 12345678 |
 | Firmware Version | 2.4.1 |
 | FIPS Certificate | #3516 (FIPS 140-2 Level 3) |
 | Interface | USB 2.0 nano form factor |

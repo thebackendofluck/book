@@ -31,7 +31,7 @@
 
 ## Overview
 
-Complete HSM infrastructure for regulated iGaming: LUKS disk encryption with HSM-wrapped keys, PostgreSQL TDE via OpenBao Transit, Docker container encryption, network mTLS setup with WireGuard, and compliance report generation. The chapter includes live validation results against a YubiHSM 2 FIPS (serial 36470346, firmware 2.4.1).
+Complete HSM infrastructure for regulated iGaming: LUKS disk encryption with HSM-wrapped keys, PostgreSQL TDE via OpenBao Transit, Docker container encryption, network mTLS setup with WireGuard, and compliance report generation. The chapter includes live validation results against a YubiHSM 2 FIPS (serial 12345678, firmware 2.4.1).
 
 ## Contents
 
