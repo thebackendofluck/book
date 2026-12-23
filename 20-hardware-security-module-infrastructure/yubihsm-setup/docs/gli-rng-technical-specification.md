@@ -159,7 +159,7 @@ The YubiHSM 2's TRNG passes the NIST SP 800-22 statistical tests suite as part o
 | Test | Method | Sample | Result |
 |------|--------|--------|--------|
 | Shannon entropy | `ent` utility | 1 MB raw TRNG output | **7.9998 bits/byte** |
-| YubiHSM device | Serial 36470346, firmware 2.4.1 | — | PASS |
+| YubiHSM device | Serial 12345678, firmware 2.4.1 | — | PASS |
 
 A Shannon entropy of 7.9998 bits/byte (maximum theoretical value: 8.0) confirms that the TRNG output is indistinguishable from a uniform random source at the precision of the measurement. This result was recorded in the deployment test log and is available to the laboratory on request.
 

@@ -212,7 +212,7 @@ Idempotency is implemented in the igaming-wallet Rust crate (TC-WAL-01 unit test
 
 | Component | Version / Details |
 |-----------|-------------------|
-| YubiHSM 2 | Firmware 2.4.1, Serial 36470346, FIPS 140-2 Level 3 (#3516) |
+| YubiHSM 2 | Firmware 2.4.1, Serial 12345678, FIPS 140-2 Level 3 (#3516) |
 | OpenBao | v2.5.2+hsm, Raft storage, Shamir seal (5 shares / 3 threshold) |
 | Seal type | Shamir (unseal script: /opt/openbao-unseal.sh) |
 | Unseal keys | /opt/yubihsm-evidence/openbao-init.json (600 root:root) |
