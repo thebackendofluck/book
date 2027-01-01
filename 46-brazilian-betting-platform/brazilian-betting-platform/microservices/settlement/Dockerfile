@@ -11,7 +11,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -trimpath -ldflags="-s -w" -o /settlement .
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="settlement"
 LABEL org.opencontainers.image.description="Brazilian betting platform — settlement engine microservice"

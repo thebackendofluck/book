@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # Run as non-root.
 RUN groupadd -r app && useradd -r -g app -s /sbin/nologin app

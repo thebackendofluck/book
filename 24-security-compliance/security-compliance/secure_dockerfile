@@ -1,5 +1,5 @@
 # Secure Dockerfile template following CIS benchmarks
-FROM alpine:3.24
+FROM alpine:3.25
 
 # CIS 4.1 - Create a non-root user
 RUN addgroup -g 1000 appgroup && \

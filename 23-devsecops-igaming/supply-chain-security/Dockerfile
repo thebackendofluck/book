@@ -12,7 +12,7 @@
 # =============================================================================
 
 # --- Stage 1: Fetch tools ---------------------------------------------------
-FROM alpine:3.24 AS tools
+FROM alpine:3.25 AS tools
 
 # Trivy 0.69.4 to 0.69.6 were published during the March 2026 supply chain
 # compromise (GHSA-69fq-xp46-6x23); keep this on a later release. Older
