@@ -9,7 +9,7 @@
 #
 # Part of the iGaming Platform Engineering book.
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # Install system dependencies for hardware monitoring
 RUN apt-get update && apt-get install -y --no-install-recommends \

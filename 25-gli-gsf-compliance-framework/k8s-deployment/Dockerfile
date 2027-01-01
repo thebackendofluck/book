@@ -1,4 +1,4 @@
-FROM python:3.14-slim AS builder
+FROM python:3.15-slim AS builder
 WORKDIR /build
 COPY pyproject.toml .
 RUN pip install --no-cache-dir \
@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir \
         prometheus-client==0.21.1 \
         httpx==0.28.1
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.title="gli-compliance-runner"
 LABEL org.opencontainers.image.description="Scheduled GLI-12/13/16/21/28 compliance check runner"
 LABEL org.opencontainers.image.source="https://github.com/acmetocasino/egambling-book"

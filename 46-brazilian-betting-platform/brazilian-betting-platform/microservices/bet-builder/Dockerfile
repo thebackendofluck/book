@@ -7,7 +7,7 @@ RUN go mod download
 COPY *.go ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o /bet-builder .
 
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk --no-cache add ca-certificates tzdata wget && \
     addgroup -S appgroup && adduser -S appuser -G appgroup
 COPY --from=builder /bet-builder /bet-builder

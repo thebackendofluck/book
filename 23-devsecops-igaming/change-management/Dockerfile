@@ -2,7 +2,7 @@
 # Build context must be the change-management/ root: the harness symlinks its
 # app/Models and migrations into ../app and ../database, so both trees have to
 # be present in the image for the links to resolve.
-FROM php:8.5-cli
+FROM php:8.6-cli
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip sqlite3 \

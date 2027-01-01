@@ -2,7 +2,7 @@
 # Uses uv for fast dependency installation - Python 3.12
 
 # Stage 1: Base image with Python and security hardening
-FROM python:3.14-slim AS base
+FROM python:3.15-slim AS base
 
 # Security: Run as non-root user
 RUN groupadd -r locust && useradd -r -g locust locust

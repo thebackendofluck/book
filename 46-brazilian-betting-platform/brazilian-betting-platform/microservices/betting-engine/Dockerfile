@@ -16,7 +16,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -trimpath -ldflags="-s -w" -o /betting-engine .
 
 # -- Stage 2: runtime --
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="betting-engine"
 LABEL org.opencontainers.image.description="Brazilian betting platform — betting engine microservice"

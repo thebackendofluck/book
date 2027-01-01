@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # poppler-utils provides `pdftotext` for parsers that need layout-preserving
 # text extraction (Norway, some other PDF-only regulators).
